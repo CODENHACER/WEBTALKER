@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WEBTALKER</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div>
+        <h1>WEBTALKER</h1>
+        <p id="subtitle">Lector de voz</p>
+      </div>
+    </div>
+    <div class="head-right">
+      <div class="ui-lang-wrap">
+        <button id="uiLangBtn" class="ui-lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Idioma de la interfaz">
+          <span id="uiLangFlag" class="flag flag-sm"></span>
+          <span id="uiLangCode">ES</span>
+          <span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <div id="uiLangMenu" class="ui-lang-menu hidden" role="listbox" aria-label="Idioma de la interfaz"></div>
+      </div>
+      <button id="helpBtn" class="help-btn" type="button" title="Instrucciones" aria-label="Instrucciones">?</button>
+      <button id="theme" class="icon" type="button" title="Modo noche">🌙</button>
+    </div>
+  </header>
+
+  <main class="stack">
+    <section id="introCard" class="card intro">
+      <div class="intro-head">
+        <h2 id="introTitle">Guía rápida</h2>
+        <button id="introToggle" class="intro-toggle" type="button" aria-expanded="true" title="Ocultar guía">▴</button>
+      </div>
+      <div id="introBody" class="intro-body">
+        <p><strong id="introWhatLabel">¿Para qué sirve?</strong> <span id="introWhatText">WEBTALKER lee en voz alta lo que estás viendo en una web: la página completa, un texto que hayas seleccionado o un bloque concreto que elijas con el ratón. Además, puede traducirlo al idioma que elijas.</span></p>
+        <p><strong id="introHowLabel">Cómo empezar:</strong></p>
+        <ol>
+          <li id="introStep1">Concede el permiso de lectura (solo la primera vez).</li>
+          <li id="introStep2">Abre la web que quieras escuchar.</li>
+          <li id="introStep3">Elige el idioma de salida.</li>
+          <li id="introStep4">Pulsa Página, Selección o Zona y después ▶.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="access" class="card access hidden">
+      <p><strong id="accessStrong">Falta un permiso.</strong> <span id="accessText">WEBTALKER necesita leer el texto de las webs que visitas. Se pide una sola vez.</span></p>
+      <button id="grant" class="ghost" type="button">Permitir lectura</button>
+    </section>
+
+    <section class="card">
+      <h2 id="outputLangTitle">Selecciona el idioma de salida del audio</h2>
+      <div id="langs" class="langs"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="modeTitle">Modo de lectura</h2>
+      <div class="modes">
+        <button id="modePage" class="mode" type="button"><span class="ico">📄</span><span class="mode-lbl">Página</span></button>
+        <button id="modeSel" class="mode" type="button"><span class="ico">✍️</span><span class="mode-lbl">Selección</span></button>
+        <button id="modeZone" class="mode" type="button"><span class="ico">🎯</span><span class="mode-lbl">Zona</span></button>
+      </div>
+    </section>
+
+    <section class="card player">
+      <div class="status-row"><span class="dot"></span><span id="status">Listo</span></div>
+      <p id="preview" class="preview">Elige una opción para empezar.</p>
+      <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar" class="bar"></div></div>
+      <div class="meta"><span id="counter">0 / 0</span><span id="eta">--:--</span></div>
+      <div class="controls">
+        <button id="rew" class="ctl" type="button" title="Párrafo anterior" disabled>⏮</button>
+        <button id="play" class="ctl main" type="button" title="Reproducir">▶</button>
+        <button id="ff" class="ctl" type="button" title="Párrafo siguiente" disabled>⏭</button>
+        <button id="stop" class="ctl" type="button" title="Detener" disabled>■</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="settingsTitle">Ajustes</h2>
+      <div class="row">
+        <button id="mute" class="icon" type="button" title="Silenciar">🔊</button>
+        <input id="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volumen">
+      </div>
+      <div class="row col">
+        <span id="rateLabel" class="label">Velocidad</span>
+        <div id="rates" class="chips"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="voiceTitle">Voz</h2>
+      <div id="gender" class="seg">
+        <button type="button" data-v="female">Femenina</button>
+        <button type="button" data-v="male">Masculina</button>
+      </div>
+      <select id="voiceSelect" class="voice-select" aria-label="Voz preferida"></select>
+      <p id="voiceInfo" class="hint"></p>
+      <p id="voiceWarn" class="hint warn">⚠️ Algunas voces masculinas/femeninas pueden no estar disponibles en todos los idiomas. Si tu equipo no tiene una voz masculina/femenina para el idioma elegido, se usará la que haya instalada.</p>
+    </section>
+
+    <section class="card">
+      <button id="exportTxt" class="ghost" type="button">Exportar texto (.txt)</button>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>WEBTALKER · v<span id="footVer">1.7.0</span> · noticiasbuenas2024@gmail.com</footer>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

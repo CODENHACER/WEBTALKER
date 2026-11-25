@@ -1,0 +1,39 @@
+/* WEBTALKER · estilos inyectados con chrome.scripting.insertCSS (no dependen de la CSP de la web) */
+
+.wt-hover {
+  outline: 2px solid #F5B700 !important;
+  outline-offset: 3px !important;
+  border-radius: 6px !important;
+  background: rgba(245, 183, 0, 0.12) !important;
+  cursor: pointer !important;
+}
+
+.wt-reading {
+  background: rgba(255, 225, 77, 0.35) !important;
+  box-shadow: 0 0 0 4px rgba(245, 183, 0, 0.25) !important;
+  border-radius: 6px !important;
+  transition: background 0.3s, box-shadow 0.3s !important;
+}
+
+#wt-tip {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  left: 50% !important;
+  top: 12px !important;
+  transform: translateX(-50%) !important;
+  background: #111 !important;
+  color: #FFE14D !important;
+  font: 600 13px/1.3 system-ui, -apple-system, sans-serif !important;
+  padding: 8px 14px !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  pointer-events: none !important;
+  white-space: nowrap !important;
+}
+/* Resaltado de la frase que se está pronunciando (Chrome Custom Highlight API). */
+::highlight(wt-reading-sentence) {
+  background: rgba(255, 193, 7, 0.48);
+  text-decoration: underline;
+  text-decoration-color: rgba(190, 125, 0, 0.9);
+  text-decoration-thickness: 2px;
+}

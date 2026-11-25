@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "WEBTALKER",
+  "version": "1.7.0",
+  "description": "Lee en voz alta páginas, textos seleccionados o zonas. Sin cuentas ni claves API.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tts",
+    "storage",
+    "sidePanel"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "WEBTALKER",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
