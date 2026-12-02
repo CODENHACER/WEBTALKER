@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "WEBTALKER",
-  "version": "1.7.0",
-  "description": "Lee en voz alta páginas, textos seleccionados o zonas. Sin cuentas ni claves API.",
+  "version": "1.7.5",
+  "description": "Lee páginas, selecciones o zonas en voz alta y traduce texto. Activación mediante ExtensionPay.",
   "minimum_chrome_version": "116",
   "permissions": [
     "activeTab",

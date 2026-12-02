@@ -12,6 +12,7 @@ const LANGS = {
   it: { tts: 'it-IT' },
   pt: { tts: 'pt-PT' },
   zh: { tts: 'zh-CN' },
+  ja: { tts: 'ja-JP' },
 };
 
 // Idiomas que admite el traductor integrado de Chrome. El idioma de ORIGEN puede ser
@@ -50,6 +51,8 @@ const UI_LANGS = [
   { code: 'it', short: 'IT', native: 'Italiano' },
   { code: 'pt', short: 'PT', native: 'Português' },
   { code: 'zh', short: 'ZH', native: '中文' },
+  { code: 'ro', short: 'RO', native: 'Română' },
+  { code: 'ja', short: 'JA', native: '日本語' },
 ];
 
 const RATES = [0.5, 0.75, 1, 1.25];
@@ -59,11 +62,11 @@ const TICK_MS = 200;   // refresco continuo de la barra y de la cuenta atrás
 const SEG_MAX = 280;   // fragmentos equilibrados: prosodia fluida sin saturar voces en la nube
 const TR_MAX = 600;    // tamaño de cada envío al traductor
 
-const defaultCps = (code) => (normalizeLang(code).split('-')[0] === 'zh' ? CPS_CJK : CPS_LATIN);
+const defaultCps = (code) => (['zh', 'ja'].includes(normalizeLang(code).split('-')[0]) ? CPS_CJK : CPS_LATIN);
 
 // Chrome no informa del género de las voces: lo deducimos del nombre
-const FEMALE = /female|mujer|femenin|denise|francisca|katja|huihui|yaoyao|xiaoxiao|xiaoyi|helena|laura|sabina|mónica|monica|elvira|paulina|lucía|lucia|zira|hortense|julie|amélie|amelie|alice|anna|elsa|francesca|joana|luciana|heidi|sara|natasha|jenny|aria|marta|montserrat|núria|nuria|clara|eva|sofía|sofia|valentina|hazel|susan|hedda|maria|vivienne|brigitte|claire|chloe/i;
-const MALE = /male|hombre|masculin|pablo|paul|conrad|duarte|kangkang|yunxi|yunjian|yunyang|jorge|raúl|raul|álvaro|alvaro|enrique|david|mark|pierre|thomas|daniel|hans|diego|stefano|luca|antonio|ricardo|jordi|guy|george|james|ryan|richard|henri|paolo|tomás|tomas|sergio|carlos|miguel|stefan|cosimo|remy/i;
+const FEMALE = /female|mujer|femenin|denise|francisca|katja|huihui|yaoyao|xiaoxiao|xiaoyi|helena|laura|sabina|mónica|monica|elvira|paulina|lucía|lucia|zira|hortense|julie|amélie|amelie|alice|anna|elsa|francesca|joana|luciana|heidi|sara|natasha|jenny|aria|marta|montserrat|núria|nuria|clara|eva|sofía|sofia|valentina|hazel|susan|hedda|maria|vivienne|brigitte|claire|chloe|nanami|ayumi|haruka|kyoko|sayaka|mayu/i;
+const MALE = /male|hombre|masculin|pablo|paul|conrad|duarte|kangkang|yunxi|yunjian|yunyang|jorge|raúl|raul|álvaro|alvaro|enrique|david|mark|pierre|thomas|daniel|hans|diego|stefano|luca|antonio|ricardo|jordi|guy|george|james|ryan|richard|henri|paolo|tomás|tomas|sergio|carlos|miguel|stefan|cosimo|remy|keita|otoya/i;
 
 // Voces naturales vs motores locales clásicos (que suelen sonar robóticos)
 const NATURAL_RE = /natural|neural|online|wavenet|studio|enhanced|premium|siri/i;
@@ -99,6 +102,8 @@ function flagSvg(code) {
     it: '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#FFFFFF"/><rect x="20" width="10" height="20" fill="#CE2B37"/></svg>',
     pt: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="3.6" fill="#FFE000" stroke="#B00000" stroke-width="0.6"/></svg>',
     zh: `<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#DE2910"/>${star(5, 5, 3.2)}${star(10.5, 2, 1.1)}${star(12, 4.2, 1.1)}${star(12, 7, 1.1)}${star(10.5, 8.8, 1.1)}</svg>`,
+    ro: '<svg viewBox="0 0 30 20"><rect width="10" height="20" fill="#002B7F"/><rect x="10" width="10" height="20" fill="#FCD116"/><rect x="20" width="10" height="20" fill="#CE1126"/></svg>',
+    ja: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#FFFFFF"/><circle cx="15" cy="10" r="6" fill="#BC002D"/></svg>',
   };
   return map[code] || map.auto;
 }
@@ -141,7 +146,7 @@ const I18N = {
     ffTitle: 'Párrafo siguiente',
     stopTitle: 'Detener',
     outputLangTitle: 'Selecciona el idioma de salida del audio',
-    langs: { auto: 'Original', es: 'Español', en: 'Inglés', fr: 'Francés', de: 'Alemán', it: 'Italiano', pt: 'Portugués', zh: 'Chino' },
+    langs: { auto: 'Original', es: 'Español', en: 'Inglés', fr: 'Francés', de: 'Alemán', it: 'Italiano', pt: 'Portugués', zh: 'Chino', ja: 'Japonés' },
     langTitles: { auto: 'Sin traducir: se lee en el idioma de la página', zh: 'Chino (mandarín)' },
     voiceTitle: 'Voz',
     genderFemale: 'Femenina',
@@ -220,7 +225,7 @@ const I18N = {
     ffTitle: 'Next paragraph',
     stopTitle: 'Stop',
     outputLangTitle: 'Select audio output language',
-    langs: { auto: 'Original', es: 'Spanish', en: 'English', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese', zh: 'Chinese' },
+    langs: { auto: 'Original', es: 'Spanish', en: 'English', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese', zh: 'Chinese', ja: 'Japanese' },
     langTitles: { auto: 'Untranslated: reads in the page language', zh: 'Chinese (Mandarin)' },
     voiceTitle: 'Voice',
     genderFemale: 'Female',
@@ -299,7 +304,7 @@ const I18N = {
     ffTitle: 'Paragraphe suivant',
     stopTitle: 'Arrêter',
     outputLangTitle: 'Choisissez la langue audio de sortie',
-    langs: { auto: 'Original', es: 'Espagnol', en: 'Anglais', fr: 'Français', de: 'Allemand', it: 'Italien', pt: 'Portugais', zh: 'Chinois' },
+    langs: { auto: 'Original', es: 'Espagnol', en: 'Anglais', fr: 'Français', de: 'Allemand', it: 'Italien', pt: 'Portugais', zh: 'Chinois', ja: 'Japonais' },
     langTitles: { auto: 'Sans traduction : langue originale de la page', zh: 'Chinois (mandarin)' },
     voiceTitle: 'Voix',
     genderFemale: 'Féminine',
@@ -378,7 +383,7 @@ const I18N = {
     ffTitle: 'Nächster Absatz',
     stopTitle: 'Stopp',
     outputLangTitle: 'Ausgabesprache für Audio wählen',
-    langs: { auto: 'Original', es: 'Spanisch', en: 'Englisch', fr: 'Französisch', de: 'Deutsch', it: 'Italienisch', pt: 'Portugiesisch', zh: 'Chinesisch' },
+    langs: { auto: 'Original', es: 'Spanisch', en: 'Englisch', fr: 'Französisch', de: 'Deutsch', it: 'Italienisch', pt: 'Portugiesisch', zh: 'Chinesisch', ja: 'Japanisch' },
     langTitles: { auto: 'Unübersetzt: Originalsprache der Seite', zh: 'Chinesisch (Mandarin)' },
     voiceTitle: 'Stimme',
     genderFemale: 'Weiblich',
@@ -457,7 +462,7 @@ const I18N = {
     ffTitle: 'Paragrafo successivo',
     stopTitle: 'Ferma',
     outputLangTitle: "Seleziona la lingua di uscita dell'audio",
-    langs: { auto: 'Originale', es: 'Spagnolo', en: 'Inglese', fr: 'Francese', de: 'Tedesco', it: 'Italiano', pt: 'Portoghese', zh: 'Cinese' },
+    langs: { auto: 'Originale', es: 'Spagnolo', en: 'Inglese', fr: 'Francese', de: 'Tedesco', it: 'Italiano', pt: 'Portoghese', zh: 'Cinese', ja: 'Giapponese' },
     langTitles: { auto: 'Senza traduzione: lingua originale della pagina', zh: 'Cinese (mandarino)' },
     voiceTitle: 'Voce',
     genderFemale: 'Femminile',
@@ -536,7 +541,7 @@ const I18N = {
     ffTitle: 'Próximo parágrafo',
     stopTitle: 'Parar',
     outputLangTitle: 'Selecione o idioma de saída do áudio',
-    langs: { auto: 'Original', es: 'Espanhol', en: 'Inglês', fr: 'Francês', de: 'Alemão', it: 'Italiano', pt: 'Português', zh: 'Chinês' },
+    langs: { auto: 'Original', es: 'Espanhol', en: 'Inglês', fr: 'Francês', de: 'Alemão', it: 'Italiano', pt: 'Português', zh: 'Chinês', ja: 'Japonês' },
     langTitles: { auto: 'Sem tradução: lê no idioma da página', zh: 'Chinês (mandarim)' },
     voiceTitle: 'Voz',
     genderFemale: 'Feminina',
@@ -615,7 +620,7 @@ const I18N = {
     ffTitle: '下一段',
     stopTitle: '停止',
     outputLangTitle: '选择音频输出语言',
-    langs: { auto: '原文', es: '西班牙语', en: '英语', fr: '法语', de: '德语', it: '意大利语', pt: '葡萄牙语', zh: '中文' },
+    langs: { auto: '原文', es: '西班牙语', en: '英语', fr: '法语', de: '德语', it: '意大利语', pt: '葡萄牙语', zh: '中文', ja: '日语' },
     langTitles: { auto: '不翻译：按网页原语言朗读', zh: '中文（普通话）' },
     voiceTitle: '语音',
     genderFemale: '女声',
@@ -657,6 +662,164 @@ const I18N = {
     msgFailover: '该语音无响应，正在切换至其他可用语音…',
     tipIdle: '将鼠标悬停在区块上 · 按 ESC 取消',
     tipWords: '{n} 词 · 点击朗读',
+  },
+  ja: {
+    subtitle: '音声リーダー',
+    uiLangTitle: 'インターフェースの言語',
+    themeDark: 'ナイトモード',
+    themeLight: 'デイモード',
+    introTitle: 'クイックガイド',
+    introShow: 'ガイドを表示',
+    introHide: 'ガイドを隠す',
+    introWhatLabel: '用途',
+    introWhatText: 'WEBTALKERは、Webページで表示されている内容を音声で読み上げます。ページ全体、選択したテキスト、マウスで選んだブロックを読み上げできます。さらに、選んだ言語に翻訳して読み上げることもできます。',
+    introHowLabel: '使い方：',
+    introStep1: '読み取りの許可を与えます（初回のみ）。',
+    introStep2: '聞きたいWebページを開きます。',
+    introStep3: '出力言語を選びます。',
+    introStep4: '「ページ」「選択」「ゾーン」のいずれかを押し、次に ▶ を押します。',
+    accessStrong: '許可が必要です。',
+    accessText: 'WEBTALKERは、訪問するWebサイトのテキストを読み取る必要があります。許可は一度だけ求められます。',
+    grantBtn: '読み取りを許可',
+    modeTitle: '読み取りモード',
+    modePage: 'ページ',
+    modeSel: '選択',
+    modeZone: 'ゾーン',
+    statusIdle: '準備完了',
+    statusPlaying: '読み上げ中…',
+    statusPaused: '一時停止中',
+    statusPreparing: '準備中…',
+    statusEmpty: 'コンテンツなし',
+    previewEmpty: '開始するには方法を選んでください。',
+    previewDone: '読み上げが終了しました。',
+    counter: (cur, tot) => `${cur} / ${tot} 段落`,
+    rewTitle: '前の段落',
+    playTitle: '再生',
+    pauseTitle: '一時停止',
+    ffTitle: '次の段落',
+    stopTitle: '停止',
+    outputLangTitle: '音声の出力言語を選択',
+    langs: { auto: '原文', es: 'スペイン語', en: '英語', fr: 'フランス語', de: 'ドイツ語', it: 'イタリア語', pt: 'ポルトガル語', zh: '中国語', ja: '日本語' },
+    langTitles: { auto: '翻訳なし：ページの言語で読み上げます', zh: '中国語（標準中国語）' },
+    voiceTitle: '音声',
+    genderFemale: '女性',
+    genderMale: '男性',
+    voiceAuto: '自動（最適な自然な音声）',
+    voiceSelectLabel: '優先する音声',
+    voiceSelected: (n) => `音声：${n}`,
+    voicePending: '再生時に音声を選択します',
+    voiceDefault: '既定',
+    voiceWarn: '⚠️ 一部の男性/女性の音声は、すべての言語では利用できない場合があります。端末に選んだ言語の男性/女性の音声がない場合は、インストール済みの音声を使用します。',
+    settingsTitle: '設定',
+    muteTitle: 'ミュート',
+    unmuteTitle: 'ミュート解除',
+    volLabel: '音量',
+    rateLabel: '速度',
+    exportBtn: 'テキストを書き出す (.txt)',
+    exporting: '翻訳して書き出しています…',
+    exported: 'テキストを書き出しました。',
+    downloadingTranslator: (p) => `翻訳モデルをダウンロード中… ${p}%`,
+    translating: (k, n) => `翻訳中… ${k} / ${n}`,
+    errNoTab: 'アクティブなタブがありません。',
+    errNeedGrant: '先に読み取りの許可を与えてください（上のカード）。',
+    errUnsupportedPage: 'このページは読み上げに対応していません（Chromeの内部ページまたはChromeウェブストア）。',
+    errAccessTab: 'このタブにアクセスできません。ページを再読み込みしてから、もう一度お試しください。',
+    errNoText: 'このページで読み上げ可能なテキストが見つかりませんでした。',
+    errNoSelection: '先にページ上でテキストを選択してください。',
+    errNoTranslator: 'このChromeには内蔵翻訳機能が含まれていません（Chrome 138以降が必要です）。',
+    errPairUnavailable: (s, t) => `このデバイスでは ${s} から ${t} への翻訳はできません。`,
+    errTranslateFailed: '現在、翻訳を利用できません。もう一度お試しいただくか、別の言語を選んでください。',
+    msgPickerStart: 'ブロックにマウスを重ねてクリックしてください。ESCで終了します。',
+    msgGrantOk: '許可されました。読み上げを開始できます。',
+    msgGrantDenied: 'この許可がないと、Webサイトを読み取ることができません。',
+    msgLoadFirst: '先にテキストを読み込んでください：ページ、選択、またはゾーン。',
+    msgVoiceMismatch: (g, l) => `${l}では一部の${g}音声が利用できない場合があります。インストール済みの最適な音声を使用します。`,
+    genderAdjFemale: '女性の',
+    genderAdjMale: '男性の',
+    msgNoVoice: (l) => `${l}用の音声がインストールされていません。`,
+    msgPlaybackFail: 'この端末の音声では再生できませんでした。',
+    msgFailover: 'その音声は応答しません。利用可能な別の音声に切り替えます…',
+    tipIdle: 'ブロックにマウスを重ねてください · ESCでキャンセル',
+    tipWords: '{n} 語 · クリックで読み上げ',
+  },
+  ro: {
+    subtitle: 'Cititor vocal',
+    uiLangTitle: 'Limba interfeței',
+    themeDark: 'Mod întunecat',
+    themeLight: 'Mod luminos',
+    introTitle: 'Ghid rapid',
+    introShow: 'Afișează ghidul',
+    introHide: 'Ascunde ghidul',
+    introWhatLabel: 'La ce folosește?',
+    introWhatText: 'WEBTALKER citește cu voce tare ceea ce vezi pe un site: întreaga pagină, textul selectat sau un bloc anume ales cu mouse-ul. De asemenea, îl poate traduce în limba dorită.',
+    introHowLabel: 'Cum începi:',
+    introStep1: 'Acordă permisiunea de citire (doar prima dată).',
+    introStep2: 'Deschide pagina web pe care vrei să o asculți.',
+    introStep3: 'Alege limba de ieșire.',
+    introStep4: 'Apasă Pagină, Selecție sau Zonă, apoi ▶.',
+    accessStrong: 'Lipsește o permisiune.',
+    accessText: 'WEBTALKER trebuie să citească textul site-urilor pe care le vizitezi. Se solicită o singură dată.',
+    grantBtn: 'Permite citirea',
+    modeTitle: 'Mod de citire',
+    modePage: 'Pagină',
+    modeSel: 'Selecție',
+    modeZone: 'Zonă',
+    statusIdle: 'Pregătit',
+    statusPlaying: 'Se citește…',
+    statusPaused: 'În pauză',
+    statusPreparing: 'Se pregătește…',
+    statusEmpty: 'Fără conținut',
+    previewEmpty: 'Alege o opțiune pentru a începe.',
+    previewDone: 'Citirea s-a terminat.',
+    counter: (cur, tot) => `${cur} / ${tot} paragrafe`,
+    rewTitle: 'Paragraful anterior',
+    playTitle: 'Redă',
+    pauseTitle: 'Pauză',
+    ffTitle: 'Paragraful următor',
+    stopTitle: 'Oprește',
+    outputLangTitle: 'Selectează limba de ieșire a sunetului',
+    langs: { auto: 'Original', es: 'Spaniolă', en: 'Engleză', fr: 'Franceză', de: 'Germană', it: 'Italiană', pt: 'Portugheză', zh: 'Chineză', ja: 'Japoneză' },
+    langTitles: { auto: 'Fără traducere: se citește în limba paginii', zh: 'Chineză (mandarină)' },
+    voiceTitle: 'Voce',
+    genderFemale: 'Feminină',
+    genderMale: 'Masculină',
+    voiceAuto: 'Automată (cea mai bună voce naturală)',
+    voiceSelectLabel: 'Vocea preferată',
+    voiceSelected: (n) => `Voce: ${n}`,
+    voicePending: 'Vocea va fi aleasă la redare',
+    voiceDefault: 'implicită',
+    voiceWarn: '⚠️ Unele voci masculine/feminine pot să nu fie disponibile în toate limbile. Dacă dispozitivul nu are o voce masculină/feminină pentru limba aleasă, se va folosi vocea instalată disponibilă.',
+    settingsTitle: 'Setări',
+    muteTitle: 'Fără sunet',
+    unmuteTitle: 'Activează sunetul',
+    volLabel: 'Volum',
+    rateLabel: 'Viteză',
+    exportBtn: 'Exportă textul (.txt)',
+    exporting: 'Se traduce și se exportă…',
+    exported: 'Text exportat.',
+    downloadingTranslator: (p) => `Se descarcă traducătorul… ${p}%`,
+    translating: (k, n) => `Se traduce… ${k} / ${n}`,
+    errNoTab: 'Nu există nicio filă activă.',
+    errNeedGrant: 'Mai întâi acordă permisiunea de citire (cardul de mai sus).',
+    errUnsupportedPage: 'Această pagină nu poate fi citită (pagini interne Chrome sau Chrome Web Store).',
+    errAccessTab: 'Nu pot accesa această filă. Reîncarcă pagina și încearcă din nou.',
+    errNoText: 'Nu am găsit text citibil pe această pagină.',
+    errNoSelection: 'Selectează mai întâi un text pe pagină.',
+    errNoTranslator: 'Această versiune de Chrome nu include traducerea integrată (este necesar Chrome 138 sau mai nou).',
+    errPairUnavailable: (s, t) => `Chrome nu poate traduce din ${s} în ${t} pe acest dispozitiv.`,
+    errTranslateFailed: 'Traducerea nu este disponibilă acum. Încearcă din nou sau alege altă limbă.',
+    msgPickerStart: 'Treci cu mouse-ul peste un bloc și fă clic. ESC pentru a ieși.',
+    msgGrantOk: 'Permisiune acordată. Poți începe citirea.',
+    msgGrantDenied: 'Fără această permisiune nu pot citi site-urile.',
+    msgLoadFirst: 'Încarcă mai întâi un text: Pagină, Selecție sau Zonă.',
+    msgVoiceMismatch: (g, l) => `Unele voci ${g} pot să nu fie disponibile în ${l}. Folosesc cea mai bună voce instalată.`,
+    genderAdjFemale: 'feminine',
+    genderAdjMale: 'masculine',
+    msgNoVoice: (l) => `Nu există voci instalate pentru ${l}.`,
+    msgPlaybackFail: 'Nu s-a putut reda sunetul cu vocile acestui dispozitiv.',
+    msgFailover: 'Vocea nu răspunde. Trec la altă voce disponibilă…',
+    tipIdle: 'Treci cu mouse-ul peste un bloc · ESC anulează',
+    tipWords: '{n} cuvinte · clic pentru a citi',
   },
 };
 
@@ -707,6 +870,206 @@ const state = {
 };
 
 const t = () => I18N[state.uiLang] || I18N.es;
+
+
+// Textos de licencia ExtensionPay. Se mantienen separados del resto de la UI
+// para que la pantalla de activación también esté traducida en los siete idiomas.
+const LICENSE_I18N = {
+  es: {
+    brand: 'Acceso y licencia', loading: 'Comprobando tu licencia…', title: 'Activa WEBTALKER',
+    startMessage: 'Empieza con 7 días de prueba gratuita. Después, un único pago de 7 € para siempre.',
+    trial: 'Empezar prueba gratuita de 7 días', buy: 'Comprar licencia de por vida · 7 €',
+    login: 'Ya tengo una cuenta / Recuperar compra', retry: 'Volver a comprobar',
+    foot: 'Pago único, sin suscripciones ni renovaciones. Tras pagar 7 €, tendrás acceso permanente.',
+    account: 'Cuenta:', settingsTitle: 'Licencia WEBTALKER', checking: 'Comprobando estado…',
+    buyShort: 'Comprar licencia · 7 €', paidStatus: 'Licencia permanente activa',
+    trialStatus: d => `Prueba gratuita activa hasta ${d}`,
+    expiredTitle: 'Tu prueba gratuita de 7 días ha terminado',
+    expiredMessage: 'Para seguir utilizando WEBTALKER, compra la licencia permanente por 7 €.',
+    errorTitle: 'No se pudo comprobar tu licencia', errorMessage: 'Comprueba tu conexión a Internet y vuelve a intentarlo.',
+    errorDetail: 'Error de conexión con ExtensionPay.',
+    langLabel: 'Idioma',
+    trialNote: 'Recibirás un enlace en tu correo para activar los 7 días. Si te equivocaste de dirección, cierra la ventana y vuelve a pulsar aquí para intentarlo con otro correo.',
+    sentTo: email => `Hemos enviado un enlace a ${email}. ¿Te equivocaste? Cambiar correo`,
+    sentGeneric: 'Hemos enviado un enlace a tu correo. ¿Te equivocaste? Cambiar correo',
+    changeEmail: 'Cambiar correo',
+    sentHelp: 'Si no recibes el enlace, revisa la carpeta de spam o prueba con otra dirección.',
+    sentPending: 'Cuando confirmes el enlace, el panel se desbloqueará automáticamente.'
+  },
+  en: {
+    brand: 'Access and licence', loading: 'Checking your licence…', title: 'Activate WEBTALKER',
+    startMessage: 'Start with a 7-day free trial. Then pay €7 once for lifetime access.',
+    trial: 'Start 7-day free trial', buy: 'Buy lifetime licence · €7',
+    login: 'I already have an account / Restore purchase', retry: 'Check again',
+    foot: 'One-time payment. No subscriptions or renewals. Pay €7 for permanent access.',
+    account: 'Account:', settingsTitle: 'WEBTALKER licence', checking: 'Checking status…',
+    buyShort: 'Buy licence · €7', paidStatus: 'Lifetime licence active',
+    trialStatus: d => `Free trial active until ${d}`,
+    expiredTitle: 'Your 7-day free trial has ended',
+    expiredMessage: 'To keep using WEBTALKER, buy the lifetime licence for €7.',
+    errorTitle: 'Your licence could not be checked', errorMessage: 'Check your Internet connection and try again.',
+    errorDetail: 'Could not connect to ExtensionPay.',
+    langLabel: 'Language',
+    trialNote: 'You will receive a link by email to activate the 7 days. If you entered the wrong address, close the window and press here again to try with another email.',
+    sentTo: email => `We sent a link to ${email}. Got it wrong? Change email`,
+    sentGeneric: 'We sent a link to your email. Got it wrong? Change email',
+    changeEmail: 'Change email',
+    sentHelp: 'If you do not receive the link, check your spam folder or try another address.',
+    sentPending: 'Once you confirm the link, the panel will unlock automatically.'
+  },
+  fr: {
+    brand: 'Accès et licence', loading: 'Vérification de votre licence…', title: 'Activer WEBTALKER',
+    startMessage: 'Commencez par 7 jours d’essai gratuit. Puis payez 7 € une seule fois pour un accès à vie.',
+    trial: 'Commencer l’essai gratuit de 7 jours', buy: 'Acheter la licence à vie · 7 €',
+    login: 'J’ai déjà un compte / Restaurer mon achat', retry: 'Vérifier à nouveau',
+    foot: 'Paiement unique, sans abonnement ni renouvellement. Payez 7 € pour un accès permanent.',
+    account: 'Compte :', settingsTitle: 'Licence WEBTALKER', checking: 'Vérification du statut…',
+    buyShort: 'Acheter la licence · 7 €', paidStatus: 'Licence à vie active',
+    trialStatus: d => `Essai gratuit actif jusqu’au ${d}`,
+    expiredTitle: 'Votre essai gratuit de 7 jours est terminé',
+    expiredMessage: 'Pour continuer à utiliser WEBTALKER, achetez la licence à vie pour 7 €.',
+    errorTitle: 'Impossible de vérifier votre licence', errorMessage: 'Vérifiez votre connexion Internet et réessayez.',
+    errorDetail: 'Impossible de se connecter à ExtensionPay.',
+    langLabel: 'Langue',
+    trialNote: 'Vous recevrez un lien par e-mail pour activer les 7 jours. Si vous vous êtes trompé d’adresse, fermez la fenêtre et appuyez à nouveau ici pour réessayer avec un autre e-mail.',
+    sentTo: email => `Nous avons envoyé un lien à ${email}. Vous vous êtes trompé ? Changer d’e-mail`,
+    sentGeneric: 'Nous avons envoyé un lien à votre adresse e-mail. Vous vous êtes trompé ? Changer d’e-mail',
+    changeEmail: 'Changer d’e-mail',
+    sentHelp: 'Si vous ne recevez pas le lien, vérifiez votre dossier de spam ou essayez une autre adresse.',
+    sentPending: 'Une fois le lien confirmé, le panneau se débloquera automatiquement.'
+  },
+  de: {
+    brand: 'Zugang und Lizenz', loading: 'Lizenz wird überprüft…', title: 'WEBTALKER aktivieren',
+    startMessage: 'Beginne mit 7 Tagen kostenloser Testphase. Danach einmalig 7 € für lebenslangen Zugriff.',
+    trial: '7-tägige kostenlose Testphase starten', buy: 'Lebenslange Lizenz kaufen · 7 €',
+    login: 'Ich habe bereits ein Konto / Kauf wiederherstellen', retry: 'Erneut prüfen',
+    foot: 'Einmalzahlung, kein Abonnement und keine Verlängerung. Für 7 € erhältst du dauerhaften Zugriff.',
+    account: 'Konto:', settingsTitle: 'WEBTALKER-Lizenz', checking: 'Status wird geprüft…',
+    buyShort: 'Lizenz kaufen · 7 €', paidStatus: 'Lebenslange Lizenz aktiv',
+    trialStatus: d => `Kostenlose Testphase aktiv bis ${d}`,
+    expiredTitle: 'Deine 7-tägige Testphase ist abgelaufen',
+    expiredMessage: 'Kaufe die lebenslange Lizenz für 7 €, um WEBTALKER weiter zu nutzen.',
+    errorTitle: 'Lizenz konnte nicht überprüft werden', errorMessage: 'Überprüfe deine Internetverbindung und versuche es erneut.',
+    errorDetail: 'Verbindung zu ExtensionPay fehlgeschlagen.',
+    langLabel: 'Sprache',
+    trialNote: 'Du erhältst einen Link per E-Mail, um die 7 Tage zu aktivieren. Wenn du die Adresse falsch eingegeben hast, schließe das Fenster und klicke erneut hier, um es mit einer anderen E-Mail zu versuchen.',
+    sentTo: email => `Wir haben einen Link an ${email} gesendet. Falsche Adresse? E-Mail ändern`,
+    sentGeneric: 'Wir haben einen Link an deine E-Mail-Adresse gesendet. Falsche Adresse? E-Mail ändern',
+    changeEmail: 'E-Mail ändern',
+    sentHelp: 'Wenn du den Link nicht erhältst, prüfe deinen Spam-Ordner oder versuche eine andere Adresse.',
+    sentPending: 'Sobald du den Link bestätigst, wird das Panel automatisch freigeschaltet.'
+  },
+  it: {
+    brand: 'Accesso e licenza', loading: 'Verifica della licenza…', title: 'Attiva WEBTALKER',
+    startMessage: 'Inizia con 7 giorni di prova gratuita. Poi paga 7 € una sola volta per l’accesso a vita.',
+    trial: 'Inizia la prova gratuita di 7 giorni', buy: 'Acquista la licenza a vita · 7 €',
+    login: 'Ho già un account / Ripristina acquisto', retry: 'Verifica di nuovo',
+    foot: 'Pagamento unico, senza abbonamenti né rinnovi. Con 7 € ottieni l’accesso permanente.',
+    account: 'Account:', settingsTitle: 'Licenza WEBTALKER', checking: 'Verifica dello stato…',
+    buyShort: 'Acquista licenza · 7 €', paidStatus: 'Licenza a vita attiva',
+    trialStatus: d => `Prova gratuita attiva fino al ${d}`,
+    expiredTitle: 'La prova gratuita di 7 giorni è terminata',
+    expiredMessage: 'Per continuare a usare WEBTALKER, acquista la licenza a vita per 7 €.',
+    errorTitle: 'Impossibile verificare la licenza', errorMessage: 'Controlla la connessione Internet e riprova.',
+    errorDetail: 'Connessione a ExtensionPay non riuscita.',
+    langLabel: 'Lingua',
+    trialNote: 'Riceverai un link via e-mail per attivare i 7 giorni. Se hai sbagliato indirizzo, chiudi la finestra e premi di nuovo qui per riprovare con un’altra e-mail.',
+    sentTo: email => `Abbiamo inviato un link a ${email}. Hai sbagliato? Cambia e-mail`,
+    sentGeneric: 'Abbiamo inviato un link al tuo indirizzo e-mail. Hai sbagliato? Cambia e-mail',
+    changeEmail: 'Cambia e-mail',
+    sentHelp: 'Se non ricevi il link, controlla la cartella spam o prova con un altro indirizzo.',
+    sentPending: 'Dopo aver confermato il link, il pannello si sbloccherà automaticamente.'
+  },
+  pt: {
+    brand: 'Acesso e licença', loading: 'A verificar a licença…', title: 'Ativar o WEBTALKER',
+    startMessage: 'Comece com 7 dias de teste gratuito. Depois, pague 7 € uma única vez para acesso vitalício.',
+    trial: 'Iniciar teste gratuito de 7 dias', buy: 'Comprar licença vitalícia · 7 €',
+    login: 'Já tenho uma conta / Recuperar compra', retry: 'Verificar novamente',
+    foot: 'Pagamento único, sem subscrições nem renovações. Por 7 €, terá acesso permanente.',
+    account: 'Conta:', settingsTitle: 'Licença WEBTALKER', checking: 'A verificar o estado…',
+    buyShort: 'Comprar licença · 7 €', paidStatus: 'Licença vitalícia ativa',
+    trialStatus: d => `Teste gratuito ativo até ${d}`,
+    expiredTitle: 'O seu teste gratuito de 7 dias terminou',
+    expiredMessage: 'Para continuar a utilizar o WEBTALKER, compre a licença vitalícia por 7 €.',
+    errorTitle: 'Não foi possível verificar a licença', errorMessage: 'Verifique a ligação à Internet e tente novamente.',
+    errorDetail: 'Não foi possível ligar ao ExtensionPay.',
+    langLabel: 'Idioma',
+    trialNote: 'Vai receber um link por e-mail para ativar os 7 dias. Se introduziu o endereço errado, feche a janela e volte a premir aqui para tentar com outro e-mail.',
+    sentTo: email => `Enviámos um link para ${email}. Enganou-se? Alterar e-mail`,
+    sentGeneric: 'Enviámos um link para o seu e-mail. Enganou-se? Alterar e-mail',
+    changeEmail: 'Alterar e-mail',
+    sentHelp: 'Se não receber o link, verifique a pasta de spam ou tente outro endereço.',
+    sentPending: 'Depois de confirmar o link, o painel será desbloqueado automaticamente.'
+  },
+  zh: {
+    brand: '访问与许可证', loading: '正在检查许可证…', title: '激活 WEBTALKER',
+    startMessage: '先免费试用 7 天，之后只需一次性支付 7 欧元，即可永久使用。',
+    trial: '开始 7 天免费试用', buy: '购买终身许可证 · 7 欧元',
+    login: '我已有账户 / 恢复购买', retry: '重新检查',
+    foot: '一次性付款，无订阅、无续费。支付 7 欧元即可永久使用。',
+    account: '账户：', settingsTitle: 'WEBTALKER 许可证', checking: '正在检查状态…',
+    buyShort: '购买许可证 · 7 欧元', paidStatus: '终身许可证已激活',
+    trialStatus: d => `免费试用有效期至 ${d}`,
+    expiredTitle: '您的 7 天免费试用已结束',
+    expiredMessage: '如需继续使用 WEBTALKER，请支付 7 欧元购买终身许可证。',
+    errorTitle: '无法检查许可证', errorMessage: '请检查网络连接，然后重试。',
+    errorDetail: '无法连接到 ExtensionPay。',
+    langLabel: '语言',
+    trialNote: '您将收到一封包含激活链接的邮件，用于开启 7 天试用。如果填错了邮箱地址，请关闭窗口并再次点击此处，换一个邮箱重试。',
+    sentTo: email => `我们已向 ${email} 发送了链接。填错了？更改邮箱`,
+    sentGeneric: '我们已向您的邮箱发送了链接。填错了？更改邮箱',
+    changeEmail: '更改邮箱',
+    sentHelp: '如果没有收到链接，请检查垃圾邮件文件夹，或换一个邮箱再试。',
+    sentPending: '确认链接后，面板将自动解锁。'
+  },
+  ja: {
+    brand: 'アクセスとライセンス', loading: 'ライセンスを確認しています…', title: 'WEBTALKERを有効化',
+    startMessage: '7日間の無料トライアルから始められます。その後は一度だけ7 €をお支払いいただくと、永久に利用できます。',
+    trial: '7日間の無料トライアルを開始', buy: '永久ライセンスを購入 · 7 €',
+    login: '既にアカウントがあります / 購入を復元', retry: '再確認',
+    foot: '買い切り型です。サブスクリプションや更新はありません。7 €をお支払いいただくと、永久に利用できます。',
+    account: 'アカウント：', settingsTitle: 'WEBTALKERライセンス', checking: '状態を確認しています…',
+    buyShort: 'ライセンスを購入 · 7 €', paidStatus: '永久ライセンスが有効です',
+    trialStatus: d => `無料トライアル有効（${d}まで）`,
+    expiredTitle: '7日間の無料トライアルが終了しました',
+    expiredMessage: 'WEBTALKERを引き続き利用するには、永久ライセンス（7 €）を購入してください。',
+    errorTitle: 'ライセンスを確認できませんでした', errorMessage: 'インターネット接続を確認して、もう一度お試しください。',
+    errorDetail: 'ExtensionPayに接続できませんでした。',
+    langLabel: '言語',
+    trialNote: '7日間を有効にするためのリンクがメールで届きます。メールアドレスを間違えた場合は、ウィンドウを閉じてここをもう一度押すと、別のメールアドレスで再度お試しいただけます。',
+    sentTo: email => `${email} にリンクを送信しました。間違えましたか？ メールアドレスを変更`,
+    sentGeneric: 'メールアドレスにリンクを送信しました。間違えましたか？ メールアドレスを変更',
+    changeEmail: 'メールアドレスを変更',
+    sentHelp: 'リンクが届かない場合は、迷惑メールフォルダを確認するか、別のアドレスをお試しください。',
+    sentPending: 'リンクを確認すると、パネルが自動的に利用可能になります。'
+  },
+  ro: {
+    brand: 'Acces și licență', loading: 'Se verifică licența…', title: 'Activează WEBTALKER',
+    startMessage: 'Începe cu 7 zile de probă gratuită. Apoi, o singură plată de 7 € pentru totdeauna.',
+    trial: 'Începe proba gratuită de 7 zile', buy: 'Cumpără licența pe viață · 7 €',
+    login: 'Am deja un cont / Recuperează achiziția', retry: 'Verifică din nou',
+    foot: 'Plată unică, fără abonamente sau reînnoiri. După ce plătești 7 €, ai acces permanent.',
+    account: 'Cont:', settingsTitle: 'Licența WEBTALKER', checking: 'Se verifică starea…',
+    buyShort: 'Cumpără licența · 7 €', paidStatus: 'Licență permanentă activă',
+    trialStatus: d => `Probă gratuită activă până la ${d}`,
+    expiredTitle: 'Perioada de probă gratuită de 7 zile s-a încheiat',
+    expiredMessage: 'Pentru a continua să folosești WEBTALKER, cumpără licența permanentă pentru 7 €.',
+    errorTitle: 'Licența nu a putut fi verificată', errorMessage: 'Verifică conexiunea la internet și încearcă din nou.',
+    errorDetail: 'Eroare de conexiune cu ExtensionPay.',
+    langLabel: 'Limbă',
+    trialNote: 'Vei primi un link pe e-mail pentru a activa cele 7 zile. Dacă ai greșit adresa, închide fereastra și apasă din nou aici pentru a încerca cu alt e-mail.',
+    sentTo: email => `Am trimis un link la ${email}. Ai greșit adresa? Schimbă e-mailul`,
+    sentGeneric: 'Am trimis un link la adresa ta de e-mail. Ai greșit adresa? Schimbă e-mailul',
+    changeEmail: 'Schimbă e-mailul',
+    sentHelp: 'Dacă nu primești e-mailul, verifică folderul Spam sau încearcă din nou cu altă adresă.',
+    sentPending: 'După ce confirmi linkul, panoul se va debloca automat.'
+  }
+};
+const licenseT = (key, ...args) => {
+  const dict = LICENSE_I18N[state.uiLang] || LICENSE_I18N.es;
+  const value = dict[key] !== undefined ? dict[key] : LICENSE_I18N.es[key];
+  return typeof value === 'function' ? value(...args) : value;
+};
 
 // ---------- utilidades de idioma ----------
 // Convierte cualquier etiqueta (ro-RO, zh_TW, iw…) en un código que entiende el traductor.
@@ -849,7 +1212,7 @@ function prepText(p) {
     .replace(/\s+[—–]\s+/g, ', ')
     .replace(/,{2,}/g, ',')
     .trim();
-  if (text && !/[.!?…:;»"”)。！？]$/.test(text)) text += '.';
+  if (text && !/[.!?…:;»"”)。！？]$/.test(text)) text += /[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(text) ? '。' : '.';
   return text;
 }
 
@@ -1249,7 +1612,7 @@ function highlightPara(pi) {
 }
 
 function sentenceAt(text, index) {
-  const boundaries = /[.!?。！？…]+(?:["'”’»）】\]]*)?(?:\s+|$)/g;
+  const boundaries = /[.!?…]+(?:[\"'”’»）】\]]*)?(?:\s+|$)|[。！？]+(?:[\"'”’»」』）】\]]*)?/g;
   let start = 0;
   let end = text.length;
   let match;
@@ -1585,7 +1948,7 @@ function applyI18n() {
 
   $('#subtitle').textContent = tr.subtitle;
   $('#uiLangBtn').title = tr.uiLangTitle;
-  const helpTitles = { es: 'Instrucciones', en: 'Instructions', fr: 'Instructions', de: 'Anleitung', it: 'Istruzioni', pt: 'Instruções', zh: '使用说明' };
+  const helpTitles = { es: 'Instrucciones', en: 'Instructions', fr: 'Instructions', de: 'Anleitung', it: 'Istruzioni', pt: 'Instruções', zh: '使用说明', ro: 'Instrucțiuni', ja: '使い方' };
   $('#helpBtn').title = helpTitles[state.uiLang] || helpTitles.es;
   $('#helpBtn').setAttribute('aria-label', helpTitles[state.uiLang] || helpTitles.es);
   $('#uiLangMenu').setAttribute('aria-label', tr.uiLangTitle);
@@ -1636,6 +1999,7 @@ function applyI18n() {
   $('#vol').setAttribute('aria-label', tr.volLabel);
   $('#rateLabel').textContent = tr.rateLabel;
   $('#exportTxt').textContent = tr.exportBtn;
+  applyLicenseI18n();
 
   applyTheme();
   applyIntro();
@@ -1714,6 +2078,13 @@ function render() {
   $('#modeZone').classList.toggle('on', state.picker || state.mode === 'zone');
 }
 
+function setUiLang(code) {
+  if (!I18N[code]) return;
+  state.uiLang = code;
+  applyI18n();
+  saveSettings();
+}
+
 function buildUI() {
   const uiMenu = $('#uiLangMenu');
   for (const item of UI_LANGS) {
@@ -1724,12 +2095,27 @@ function buildUI() {
     b.setAttribute('role', 'option');
     b.innerHTML = `<span class="flag flag-sm">${flagSvg(item.code)}</span><span>${item.native}</span>`;
     b.addEventListener('click', () => {
-      state.uiLang = item.code;
       closeUiMenu();
-      applyI18n();
-      saveSettings();
+      setUiLang(item.code);
     });
     uiMenu.append(b);
+  }
+
+  const licenseLang = $('#licenseLangMenu');
+  if (licenseLang) {
+    for (const item of UI_LANGS) {
+      const opt = document.createElement('button');
+      opt.type = 'button';
+      opt.className = 'ui-lang-opt';
+      opt.dataset.ui = item.code;
+      opt.setAttribute('role', 'option');
+      opt.innerHTML = `<span class="flag flag-sm">${flagSvg(item.code)}</span><span>${item.native}</span>`;
+      opt.addEventListener('click', () => {
+        closeLicenseLangMenu();
+        setUiLang(item.code);
+      });
+      licenseLang.append(opt);
+    }
   }
 
   const langs = $('#langs');
@@ -1778,6 +2164,16 @@ function closeUiMenu() {
   $('#uiLangBtn').setAttribute('aria-expanded', 'false');
 }
 
+function openLicenseLangMenu() {
+  $('#licenseLangMenu').classList.remove('hidden');
+  $('#licenseLangBtn').setAttribute('aria-expanded', 'true');
+}
+
+function closeLicenseLangMenu() {
+  $('#licenseLangMenu').classList.add('hidden');
+  $('#licenseLangBtn').setAttribute('aria-expanded', 'false');
+}
+
 function bindUI() {
   $('#uiLangBtn').onclick = (e) => {
     e.stopPropagation();
@@ -1786,8 +2182,16 @@ function bindUI() {
     else closeUiMenu();
   };
 
+  $('#licenseLangBtn').onclick = (e) => {
+    e.stopPropagation();
+    const isHidden = $('#licenseLangMenu').classList.contains('hidden');
+    if (isHidden) openLicenseLangMenu();
+    else closeLicenseLangMenu();
+  };
+
   document.addEventListener('click', (e) => {
     if (!e.target.closest?.('.ui-lang-wrap')) closeUiMenu();
+    if (!e.target.closest?.('#licenseLangMenu, #licenseLangBtn')) closeLicenseLangMenu();
   });
 
   $('#introToggle').onclick = () => {
@@ -1853,7 +2257,7 @@ function bindUI() {
   // se utiliza en el siguiente fragmento que se encole.
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeUiMenu();
+    if (e.key === 'Escape') { closeUiMenu(); closeLicenseLangMenu(); }
     if (e.target.closest?.('button,input,select')) return;
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     if (e.key === 'ArrowRight') skipPara(1);
@@ -1898,7 +2302,7 @@ function bindUI() {
   const browserUi = (chrome.i18n.getUILanguage?.() || 'es').split('-')[0].toLowerCase();
   const defaultUi = I18N[browserUi] ? browserUi : 'es';
 
-  const { wt_settings: s = {} } = await chrome.storage.local.get('wt_settings');
+  const { wt_settings: s = {}, wt_trial_request: trialRequest } = await chrome.storage.local.get(['wt_settings', 'wt_trial_request']);
   const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
   Object.assign(state, {
     lang: s.lang ?? 'auto',
@@ -1912,11 +2316,340 @@ function bindUI() {
     introCollapsed: Boolean(s.introCollapsed),
   });
 
+  // Si la ventana de ExtensionPay se cerró sin confirmar el correo, conservamos
+  // el aviso para que el usuario pueda cambiarlo al volver a abrir el panel.
+  if (trialRequest?.at && Date.now() - trialRequest.at < TRIAL_REQUEST_TTL) {
+    trialRequestedAt = trialRequest.at;
+    trialRequestEmail = trialRequest.email || '';
+    if (trialRequest.email) lastKnownEmail = trialRequest.email;
+  } else if (trialRequest) {
+    chrome.storage.local.remove('wt_trial_request').catch(() => {});
+  }
+
   buildUI();
   bindUI();
+  bindLicenseUI();
   refreshAccess();
   // Puerto persistente: el service worker detiene la voz cuando el panel se cierra
   window.wtPort = chrome.runtime.connect({ name: 'wt-panel' });
   state.voices = await chrome.tts.getVoices().catch(() => []);
   applyI18n();
+  await refreshLicense();
 })();
+
+function applyLicenseI18n() {
+  const set = (selector, value) => { const el = $(selector); if (el) el.textContent = value; };
+  set('#licBrand', licenseT('brand'));
+  set('#licenseLoading', licenseT('loading'));
+  set('#btnTrial', licenseT('trial'));
+  set('#btnBuy', licenseT('buy'));
+  set('#btnLogin', licenseT('login'));
+  set('#btnLicenseRetry', licenseT('retry'));
+  set('#licFoot', licenseT('foot'));
+  set('#licSettingsTitle', licenseT('settingsTitle'));
+  set('#licenseLangLabel', licenseT('langLabel'));
+  set('#licenseTrialNote', licenseT('trialNote'));
+  set('#licenseSentHelp', licenseT('sentHelp'));
+  set('#licenseSentPending', licenseT('sentPending'));
+
+  const langBtn = $('#licenseLangBtn');
+  if (langBtn) {
+    const label = licenseT('langLabel');
+    $('#licenseLangFlag').innerHTML = flagSvg(state.uiLang);
+    $('#licenseLangCode').textContent = state.uiLang.toUpperCase();
+    langBtn.setAttribute('aria-label', label);
+    langBtn.title = label;
+    const langMenu = $('#licenseLangMenu');
+    if (langMenu) {
+      langMenu.setAttribute('aria-label', label);
+      $$('#licenseLangMenu .ui-lang-opt').forEach((b) => {
+        const active = b.dataset.ui === state.uiLang;
+        b.classList.toggle('on', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+    }
+  }
+
+  const trial = $('#btnTrial');
+  if (trial) {
+    trial.setAttribute('aria-label', licenseT('trial'));
+    trial.title = licenseT('trial');
+  }
+
+  renderLicenseStatus();
+  renderLicenseGate();
+}
+
+// ---------- Licencia ExtensionPay (WEBTALKER: 7 días prueba + 7 € pago único) ----------
+const extpay = window.ExtPay('webtalker');
+const TRIAL_MS = 7 * 24 * 60 * 60 * 1000;
+const TRIAL_REQUEST_KEY = 'wt_trial_request';
+const TRIAL_REQUEST_TTL = 24 * 60 * 60 * 1000;
+let currentLicenseUser = null;
+let lastKnownEmail = '';
+let licenseCheckBusy = false;
+let licenseGateState = null;
+let trialRequestedAt = 0;
+let trialRequestEmail = '';
+let trialWatchTimer = null;
+
+function trialIsActive(user) {
+  if (!user?.trialStartedAt) return false;
+  const started = new Date(user.trialStartedAt).getTime();
+  const now = Date.now();
+  return Number.isFinite(started) && started <= now && (now - started) < TRIAL_MS;
+}
+
+function renderLicenseStatus() {
+  const statusEl = $('#settingsLicenseStatus');
+  const manageBtn = $('#btnManageLicense');
+  if (!statusEl && !manageBtn) return;
+  if (!currentLicenseUser) {
+    if (statusEl) statusEl.textContent = licenseT('checking');
+    return;
+  }
+  if (currentLicenseUser.paid) {
+    if (statusEl) statusEl.textContent = licenseT('paidStatus');
+    // Una licencia de por vida no necesita un botón de "gestionar cuenta".
+    // Evitamos enviar al comprador de nuevo a la página de pago.
+    if (manageBtn) manageBtn.hidden = true;
+  } else if (trialIsActive(currentLicenseUser)) {
+    const endDate = new Date(new Date(currentLicenseUser.trialStartedAt).getTime() + TRIAL_MS).toLocaleDateString(state.uiLang);
+    if (statusEl) statusEl.textContent = licenseT('trialStatus', endDate);
+    if (manageBtn) {
+      manageBtn.hidden = false;
+      manageBtn.textContent = licenseT('buyShort');
+    }
+  }
+}
+
+function storeTrialRequest(email = '') {
+  trialRequestedAt = Date.now();
+  trialRequestEmail = email || '';
+  const payload = { at: trialRequestedAt, email: trialRequestEmail };
+  chrome.storage.local.set({ [TRIAL_REQUEST_KEY]: payload }).catch(() => {});
+}
+
+function clearTrialRequest() {
+  trialRequestedAt = 0;
+  trialRequestEmail = '';
+  chrome.storage.local.remove(TRIAL_REQUEST_KEY).catch(() => {});
+}
+
+function showLicenseGate(kind, user = null, hasError = false) {
+  licenseGateState = { kind, user, hasError: Boolean(hasError) };
+  if (user?.email) lastKnownEmail = user.email;
+  if ($('#appShell')) $('#appShell').hidden = true;
+  if ($('#licenseGate')) $('#licenseGate').hidden = false;
+  if ($('#licenseLoading')) $('#licenseLoading').hidden = true;
+  if ($('#licenseContent')) $('#licenseContent').hidden = false;
+  renderLicenseGate();
+}
+
+function renderLicenseGate() {
+  if (!licenseGateState) return;
+  const { kind, user, hasError } = licenseGateState;
+  const titles = {
+    start: ['title', 'startMessage'],
+    expired: ['expiredTitle', 'expiredMessage'],
+    error: ['errorTitle', 'errorMessage'],
+  };
+  const [titleKey, messageKey] = titles[kind] || titles.start;
+
+  if ($('#licenseTitle')) $('#licenseTitle').textContent = licenseT(titleKey);
+  if ($('#licenseMessage')) $('#licenseMessage').textContent = licenseT(messageKey);
+
+  const email = user?.email || lastKnownEmail;
+  const emailEl = $('#licenseEmail');
+  if (emailEl) {
+    if (email) {
+      emailEl.textContent = `${licenseT('account')} ${email}`;
+      emailEl.hidden = false;
+    } else {
+      emailEl.hidden = true;
+    }
+  }
+
+  const errEl = $('#licenseError');
+  if (errEl) {
+    if (hasError) {
+      errEl.textContent = licenseT('errorDetail');
+      errEl.hidden = false;
+    } else {
+      errEl.hidden = true;
+    }
+  }
+
+  const trialStarted = Boolean(user?.trialStartedAt);
+  const btnTrial = $('#btnTrial');
+  if (btnTrial) {
+    btnTrial.hidden = kind !== 'start' || trialStarted;
+    // El botón nunca se bloquea: tras cerrar la ventana de ExtensionPay se puede
+    // volver a pulsar para abrir el formulario con otra dirección de correo.
+    btnTrial.disabled = false;
+  }
+
+  const note = $('#licenseTrialNote');
+  if (note) {
+    note.hidden = kind !== 'start' || trialStarted;
+    note.textContent = licenseT('trialNote');
+  }
+
+  const sent = $('#licenseSent');
+  const showSent = kind === 'start' && !trialStarted && Boolean(trialRequestedAt);
+  if (sent) sent.hidden = !showSent;
+  if (showSent) {
+    const sentEmail = trialRequestEmail || user?.email || '';
+    if ($('#licenseSentText')) {
+      $('#licenseSentText').textContent = sentEmail ? licenseT('sentTo', sentEmail) : licenseT('sentGeneric');
+    }
+    if ($('#btnChangeEmail')) {
+      $('#btnChangeEmail').textContent = licenseT('changeEmail');
+      $('#btnChangeEmail').disabled = false;
+    }
+    if ($('#licenseSentHelp')) $('#licenseSentHelp').textContent = licenseT('sentHelp');
+    if ($('#licenseSentPending')) $('#licenseSentPending').textContent = licenseT('sentPending');
+  }
+}
+
+function startTrialWatch() {
+  stopTrialWatch();
+  const began = Date.now();
+  trialWatchTimer = setInterval(() => {
+    if (Date.now() - began > 5 * 60 * 1000) {
+      stopTrialWatch();
+      return;
+    }
+    if (document.visibilityState === 'hidden') return;
+    if ($('#licenseGate')?.hidden) {
+      stopTrialWatch();
+      return;
+    }
+    refreshLicense({ quiet: true });
+  }, 8000);
+}
+
+function stopTrialWatch() {
+  if (trialWatchTimer) clearInterval(trialWatchTimer);
+  trialWatchTimer = null;
+}
+
+async function beginTrialFlow() {
+  storeTrialRequest('');
+  if (licenseGateState?.kind === 'start') renderLicenseGate();
+  startTrialWatch();
+  try {
+    await extpay.openTrialPage('7-day');
+  } catch (err) {
+    console.error('ExtensionPay: no se pudo abrir la página de prueba', err);
+  }
+}
+
+// Si el usuario introdujo mal el correo y todavía no ha confirmado la prueba,
+// eliminamos la clave de identidad anterior para que ExtensionPay cree una nueva.
+async function changeTrialEmail() {
+  stopTrialWatch();
+  try {
+    await chrome.storage.sync.remove(['extensionpay_api_key', 'extensionpay_user']);
+    await chrome.storage.local.remove(['extensionpay_api_key', 'extensionpay_user']);
+
+    currentLicenseUser = null;
+    lastKnownEmail = '';
+    clearTrialRequest();
+
+    await beginTrialFlow();
+  } catch (err) {
+    console.error('WEBTALKER: no se pudo reiniciar el correo de confirmación', err);
+    showLicenseGate('start', null, true);
+  }
+}
+
+async function refreshLicense({ quiet = false } = {}) {
+  if (licenseCheckBusy) return false;
+  if (quiet && $('#licenseGate')?.hidden) return true;
+  licenseCheckBusy = true;
+  if (!quiet) {
+    if ($('#licenseGate')) $('#licenseGate').hidden = false;
+    if ($('#licenseLoading')) $('#licenseLoading').hidden = false;
+    if ($('#licenseContent')) $('#licenseContent').hidden = true;
+  }
+
+  try {
+    const user = await extpay.getUser();
+    currentLicenseUser = user;
+    if (user?.email) {
+      lastKnownEmail = user.email;
+      if (trialRequestedAt) {
+        trialRequestEmail = user.email;
+        chrome.storage.local.set({
+          [TRIAL_REQUEST_KEY]: { at: trialRequestedAt, email: user.email },
+        }).catch(() => {});
+      }
+    }
+    const activeTrial = trialIsActive(user);
+
+    if (user.paid || activeTrial) {
+      clearTrialRequest();
+      stopTrialWatch();
+      licenseGateState = null;
+      if ($('#licenseGate')) $('#licenseGate').hidden = true;
+      if ($('#appShell')) $('#appShell').hidden = false;
+      renderLicenseStatus();
+      return true;
+    } else if (user.trialStartedAt) {
+      clearTrialRequest();
+      stopTrialWatch();
+      showLicenseGate('expired', user);
+      return false;
+    } else {
+      showLicenseGate('start', user);
+      return false;
+    }
+  } catch (err) {
+    console.error('ExtensionPay: error al verificar licencia', err);
+    showLicenseGate('error', currentLicenseUser, true);
+    return false;
+  } finally {
+    licenseCheckBusy = false;
+  }
+}
+
+function bindLicenseUI() {
+  const onTrial = $('#btnTrial');
+  const onChangeEmail = $('#btnChangeEmail');
+  const onBuy = $('#btnBuy');
+  const onLogin = $('#btnLogin');
+  const onRetry = $('#btnLicenseRetry');
+  const onManage = $('#btnManageLicense');
+
+  if (onTrial) onTrial.onclick = () => beginTrialFlow();
+  if (onChangeEmail) onChangeEmail.onclick = () => changeTrialEmail();
+  if (onBuy) onBuy.onclick = () => { startTrialWatch(); extpay.openPaymentPage(); };
+  if (onLogin) onLogin.onclick = () => { startTrialWatch(); extpay.openLoginPage(); };
+  if (onRetry) onRetry.onclick = () => refreshLicense();
+  if (onManage) onManage.onclick = () => { startTrialWatch(); extpay.openPaymentPage(); };
+
+  const refreshAfterPopup = () => {
+    if ($('#licenseGate') && !$('#licenseGate').hidden) refreshLicense({ quiet: true });
+  };
+  window.addEventListener('focus', refreshAfterPopup);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshAfterPopup();
+  });
+
+  // Si la confirmación del enlace se procesa en segundo plano, ExtensionPay
+  // actualiza extensionpay_user. Refrescamos el estado real sin recargar el panel.
+  if (chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local' || !changes.extensionpay_user) return;
+      const before = changes.extensionpay_user.oldValue || {};
+      const after = changes.extensionpay_user.newValue || {};
+      // Solo nos interesa cuando cambia el estado real de la licencia. ExtensionPay
+      // reescribe su caché en cada consulta y no queremos provocar un bucle.
+      if (before.trialStartedAt === after.trialStartedAt &&
+          before.paidAt === after.paidAt &&
+          before.paid === after.paid) return;
+      if ($('#licenseGate') && !$('#licenseGate').hidden) refreshLicense({ quiet: true });
+    });
+  }
+}

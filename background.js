@@ -1,3 +1,8 @@
+// ExtensionPay 3.1.3 — integración para WEBTALKER (MV3)
+importScripts('lib/ExtPay.js');
+const extpay = ExtPay('webtalker');
+extpay.startBackground();
+
 // WEBTALKER · service worker (MV3)
 
 // Abre el Side Panel al pulsar el icono (esto también concede activeTab a la pestaña actual)
@@ -37,7 +42,7 @@ chrome.runtime.onConnect.addListener((port) => {
 });
 
 chrome.runtime.onInstalled.addListener(async () => {
-  const supported = ['es', 'en', 'fr', 'de', 'it', 'pt', 'zh'];
+  const supported = ['es', 'en', 'fr', 'de', 'it', 'pt', 'zh', 'ro', 'ja'];
   const browserLang = (chrome.i18n.getUILanguage?.() || 'es').split('-')[0].toLowerCase();
   const defaultUi = supported.includes(browserLang) ? browserLang : 'es';
 

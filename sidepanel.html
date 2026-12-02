@@ -7,7 +7,52 @@
   <link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
-  <header class="top">
+    <section id="licenseGate" class="license-wrap" aria-live="polite">
+    <div class="license-card">
+      <div class="license-lang">
+        <label id="licenseLangLabel" for="licenseLangBtn">Idioma</label>
+        <div class="ui-lang-wrap">
+          <button id="licenseLangBtn" class="ui-lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Idioma de la interfaz" title="Idioma de la interfaz">
+            <span id="licenseLangFlag" class="flag flag-sm"></span>
+            <span id="licenseLangCode">ES</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="licenseLangMenu" class="ui-lang-menu hidden" role="listbox" aria-label="Idioma de la interfaz"></div>
+        </div>
+      </div>
+      <div class="license-brand">
+        <div class="logo">T</div>
+        <div>
+          <strong>WEBTALKER <span>PRO</span></strong>
+          <small id="licBrand">Acceso y licencia</small>
+        </div>
+      </div>
+      <div id="licenseLoading" class="license-loading">Comprobando tu licencia…</div>
+      <div id="licenseContent" hidden>
+        <h2 id="licenseTitle">Activa WEBTALKER</h2>
+        <p id="licenseMessage" class="muted">Prueba gratuita de 7 días o pago único de 7 €.</p>
+        <div id="licenseEmail" class="license-email" hidden></div>
+        <div id="licenseSent" class="license-sent" hidden>
+          <p id="licenseSentText"></p>
+          <button id="btnChangeEmail" class="btn" type="button">Cambiar correo</button>
+          <p id="licenseSentHelp" class="license-sent-help"></p>
+          <p id="licenseSentPending" class="license-sent-help"></p>
+        </div>
+        <div class="license-actions">
+          <button id="btnTrial" class="btn primary" type="button">Empezar prueba gratuita de 7 días</button>
+          <p id="licenseTrialNote" class="license-note">Recibirás un enlace en tu correo para activar los 7 días. Si te equivocaste de dirección, cierra la ventana y vuelve a pulsar aquí para intentarlo con otro correo.</p>
+          <button id="btnBuy" class="btn" type="button">Comprar licencia de por vida · 7 €</button>
+          <button id="btnLogin" class="btn ghost" type="button">Ya tengo una cuenta / Recuperar compra</button>
+          <button id="btnLicenseRetry" class="btn small" type="button">Volver a comprobar</button>
+        </div>
+        <p id="licenseError" class="license-error" hidden></p>
+        <p id="licFoot" class="license-foot">Pago único sin suscripciones recurrentes. Tras pagar los 7 € tendrás acceso ilimitado para siempre.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="appShell" hidden>
+<header class="top">
     <div class="brand">
       <div class="logo">T</div>
       <div>
@@ -89,6 +134,13 @@
         <span id="rateLabel" class="label">Velocidad</span>
         <div id="rates" class="chips"></div>
       </div>
+      <div class="license-settings">
+        <div>
+          <strong id="licSettingsTitle">Licencia WEBTALKER</strong>
+          <small id="settingsLicenseStatus" class="muted">Consultando estado…</small>
+        </div>
+        <button id="btnManageLicense" class="btn small" type="button">Comprar (7 €)</button>
+      </div>
     </section>
 
     <section class="card">
@@ -109,7 +161,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <footer>WEBTALKER · v<span id="footVer">1.7.0</span> · noticiasbuenas2024@gmail.com</footer>
+  <footer>WEBTALKER · v<span id="footVer">1.7.5</span> · noticiasbuenas2024@gmail.com</footer>  </div>
+
+  <script src="lib/ExtPay.js"></script>
+
 
   <script src="sidepanel.js"></script>
 </body>
